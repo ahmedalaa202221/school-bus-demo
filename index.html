@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تتبع باصات المدرسة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a live operations screen shown to a client, calm and exact
+   IDEA the school bus itself: its yellow livery and black lettering frame every screen
+   PICTURE a drawn live map of Cairo with five buses driving to the school, followed Uber-style on two phones
+   COLOUR white ground, school-bus yellow band, ink black; one colour per bus route
+   TYPE Readex Pro 700 for titles and figures, Readex Pro 400 for text
+   LAYOUT laptop: yellow bar with tabs and clock, figures row, bus list beside a large map; phone: stacked, map first */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#15171a,#eceef0);--mute:light-dark(#596069,#a0a6ad);--line:light-dark(#e3e5e8,#2a2e34);--card:light-dark(#ffffff,#171a1e);--soft:light-dark(#f4f5f2,#1c1f23);--yel:#ffc20e;--land:light-dark(#eef0eb,#191c20);--urb:light-dark(#e3e6df,#20242a);--sand:light-dark(#f3eee1,#1c1d1c);--hill:light-dark(#e8e0cd,#25241f);--park:light-dark(#cde5c1,#1b2f22);--water:light-dark(#a6d2f0,#173b56);--road:light-dark(#ffffff,#343b43);--cas:light-dark(#d2d6db,#111417);--minor:light-dark(#fafbf9,#272c32);--ring:light-dark(#ffe39a,#5c4d22);--red:light-dark(#d42a2a,#ff6b6b);--grn:light-dark(#16804a,#4cc786);--ps:light-dark(#a7acb2,#59616b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+h1{font-size:clamp(26px,3.4vw,42px);line-height:1.1;font-weight:700;margin:0 0 10px;text-wrap:balance}
+h2{font-size:17px;font-weight:600;margin:0 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+.sub{color:var(--mute);max-width:70ch;margin:0}
+.top{background:var(--yel);color:#15171a}
+.top :focus-visible{outline-color:#15171a}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px max(4vw,16px) 6px}
+.brand{display:flex;gap:10px;align-items:center;margin-inline-end:auto}
+.brand b{display:block;font-size:23px;line-height:1.1}
+.brand span{display:block;font-size:13px}
+.tabs{display:flex;gap:4px;background:rgba(0,0,0,.09);padding:4px;border-radius:13px}
+.tabs a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;color:#15171a;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.tabs a[aria-current]{background:#15171a;color:#ffc20e}
+.sim{display:flex;align-items:center;gap:10px}
+.pb{width:44px;height:44px;border-radius:50%;border:0;background:#15171a;color:#ffc20e;display:grid;place-items:center;cursor:pointer}
+.clk{line-height:1}
+.clk span{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.clk small{display:block;font-size:13px;margin-top:3px}
+#spd{height:44px;border:1.5px solid #15171a;border-radius:10px;background:rgba(255,255,255,.4);color:#15171a;padding:0 8px;font-size:16px}
+.scrub{display:flex;align-items:center;gap:12px;padding:0 max(4vw,16px) 8px;font-size:13px;font-variant-numeric:tabular-nums}
+#tr{flex:1;height:44px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;margin:0}
+#tr::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:#15171a}
+#tr::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #15171a;margin-top:-8px}
+#tr::-moz-range-track{height:6px;border-radius:6px;background:#15171a}
+#tr::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #15171a}
+.demo{margin:0;padding:0 max(4vw,16px) 12px;font-size:13px}
+@media(max-width:600px){.row{padding-top:10px}.brand span{display:none}}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px 0;margin-top:20px;border-top:2px solid var(--ink)}
+.kp>div{padding:12px 16px 0;border-inline-start:1px solid var(--line)}
+.kp>div:first-child{border:0;padding-inline-start:0}
+.kp span{display:block;font-weight:600;font-size:14px}
+.kp b{display:block;font-size:clamp(28px,3.2vw,40px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.kp small{display:block;font-size:13px;color:var(--mute)}
+.kp .hot b{color:var(--red)}
+.dash{display:grid;gap:18px;padding-top:0}
+@media(min-width:1000px){.dash{grid-template-columns:360px minmax(0,1fr);align-items:start}}
+@media(max-width:999px){.main{order:-1}}
+.side{display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.mapbox{position:relative;height:clamp(400px,64vh,660px);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.mapbox svg,.pm svg{position:absolute;inset:0;width:100%;height:100%;display:block;background:var(--land);touch-action:manipulation}
+.live{position:absolute;bottom:12px;inset-inline-start:12px;display:flex;gap:7px;align-items:center;background:var(--card);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--red);animation:bl 1.4s infinite}
+@keyframes bl{50%{opacity:.25}}
+.mapui{position:absolute;top:12px;inset-inline-end:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mapui button{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
+.mapui button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.br{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;width:100%;padding:10px;border:1.5px solid transparent;border-radius:12px;background:none;text-align:start;cursor:pointer}
+.br+.br{margin-top:4px}
+.br:hover{background:var(--soft)}
+.br[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.no{width:36px;height:36px;border-radius:10px;color:#fff;font-weight:700;display:grid;place-items:center;flex:none}
+.nm{display:block;font-weight:600}
+.bs{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--mute)}
+.eta{text-align:end}
+.eta b{display:block;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.2}
+.eta small{font-size:13px;color:var(--mute);white-space:nowrap}
+.bar{grid-column:1/-1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:99px;white-space:nowrap;background:var(--soft);color:var(--ink)}
+.pill.late{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.pill.ok{background:color-mix(in srgb,var(--grn) 15%,transparent);color:var(--grn)}
+.pill.stop{background:color-mix(in srgb,var(--yel) 50%,transparent)}
+.dh{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.dh h2{margin:0}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:0 0 14px}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:0;font-weight:600}
+.sg{padding:8px 0;border-top:1px solid var(--line)}
+.sn{font-size:14px;font-weight:600;margin-bottom:6px}
+.sn span{color:var(--mute);font-weight:400}
+.cps{display:flex;flex-wrap:wrap;gap:6px}
+.cp{font-size:13px;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);white-space:nowrap}
+.cp.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cp.abs{color:var(--red);border-color:currentColor;text-decoration:line-through}
+.cp.sch{background:color-mix(in srgb,var(--grn) 15%,transparent);border-color:transparent;color:var(--grn)}
+.cp.wait{color:var(--mute)}
+.lgd{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.two{display:grid;gap:18px;margin-top:18px}
+@media(min-width:760px){.two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.feed li:last-child{border:0}
+.feed time{font-variant-numeric:tabular-nums;color:var(--mute)}
+.tg{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:0 6px;margin-inline-end:6px}
+.feed .a .tg{background:var(--red);color:#fff}
+.feed .w .tg{background:color-mix(in srgb,var(--yel) 70%,transparent);color:#15171a}
+.feed .ok .tg{background:color-mix(in srgb,var(--grn) 18%,transparent);color:var(--grn)}
+#pk{margin:0;padding:12px 14px;border-radius:10px;background:var(--soft);font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left;overflow-x:auto}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.how{background:var(--soft);border-top:1px solid var(--line)}
+.h2{font-size:clamp(24px,2.6vw,32px);line-height:1.15;margin:0 0 8px}
+.flow{position:relative;display:grid;gap:22px;margin-top:26px}
+.flow::before{content:"";position:absolute;background:var(--ink);opacity:.25}
+.tok{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--yel);border:2.5px solid var(--ink);z-index:0}
+@media(min-width:800px){.flow{grid-template-columns:repeat(4,minmax(0,1fr))}.flow::before{top:32px;right:32px;left:32px;height:2px}.tok{top:25px;right:26px;animation:tkx 6s linear infinite}}
+@media(max-width:799px){.flow::before{top:32px;bottom:32px;right:31px;width:2px}.tok{right:25px;top:26px;animation:tky 6s linear infinite}.stn{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px}.stn .ic{grid-row:span 2}.stn h3{margin-top:4px!important}}
+@keyframes tkx{to{right:calc(100% - 40px)}}
+@keyframes tky{to{top:calc(100% - 40px)}}
+.stn .ic{width:64px;height:64px;border-radius:16px;background:var(--card);border:2px solid var(--ink);display:grid;place-items:center;position:relative;z-index:1}
+.stn .ic svg{width:40px;height:40px}
+.stn h3{font-size:17px;margin:12px 0 4px}
+.stn p{margin:0;color:var(--mute);font-size:15px}
+.tech{margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:15px;max-width:90ch}
+.ft{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.app{display:grid;gap:22px 48px;align-items:start}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr;grid-template-areas:"h p" "f p"}.ah{grid-area:h}.ap{grid-area:p}.af{grid-area:f}}
+.ap{display:flex;justify-content:center}
+.ah label{display:block;font-weight:600;margin:18px 0 6px}
+.ah select{width:100%;max-width:440px;height:48px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+.af{list-style:none;padding:0;margin:0;display:grid;gap:16px;max-width:60ch}
+.af li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.af li::before{content:"";width:14px;height:14px;margin-top:6px;border-radius:4px;background:var(--yel);border:2px solid var(--ink)}
+.af b{display:block}
+.af span{color:var(--mute)}
+.phone{width:min(100%,372px);height:760px;border-radius:48px;background:#0c0d0f;padding:11px;box-shadow:0 22px 40px -26px rgba(0,0,0,.55),inset 0 0 0 2px #2b2e33}
+.scr{position:relative;height:100%;border-radius:38px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.sbar{display:flex;justify-content:space-between;align-items:center;height:40px;padding:6px 26px 0;font-size:14px;flex:none}
+.sbar svg{fill:currentColor}
+.sbar.dk{background:#15171a;color:#fff}
+.aph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 18px 12px;flex:none}
+.aph b{display:block;font-size:19px;line-height:1.25}
+.aph span{font-size:13px;color:var(--mute)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--yel);color:#15171a;display:grid;place-items:center;font-weight:700;flex:none}
+.pm{position:relative;flex:1 1 auto;min-height:170px}
+.chip{position:absolute;top:10px;inset-inline-start:10px;background:var(--card);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.sheet{position:relative;z-index:2;flex:none;max-height:57%;overflow:auto;margin-top:-16px;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px 20px;box-shadow:0 -4px 16px rgba(0,0,0,.1)}
+.st1 b{display:block;font-size:21px;line-height:1.25}
+.st1 span{display:block;color:var(--mute);font-size:14px}
+.st1 em{display:inline-block;font-style:normal;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--yel) 45%,transparent);padding:2px 10px;border-radius:99px;margin-top:6px}
+.trk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;margin:14px 0}
+.trk li{position:relative;text-align:center;font-size:13px;line-height:1.3;color:var(--mute)}
+.trk li i{display:block;width:14px;height:14px;border-radius:50%;margin:0 auto 6px;border:2.5px solid var(--ps);background:var(--card);position:relative;z-index:1}
+.trk li::before{content:"";position:absolute;top:6px;left:50%;width:100%;height:2.5px;background:var(--line)}
+.trk li:first-child::before{display:none}
+.trk li.d i{background:var(--ink);border-color:var(--ink)}
+.trk li.c i{background:var(--yel);border-color:var(--ink)}
+.trk li.d::before,.trk li.c::before{background:var(--ink)}
+.trk li.d,.trk li.c,.trk li.me{color:var(--ink)}
+.trk li.me{font-weight:700}
+.drv{display:flex;align-items:center;gap:10px;padding:12px 0;border-block:1px solid var(--line)}
+.drv div{flex:1}
+.drv b{display:block;font-size:15px}
+.drv span{font-size:13px;color:var(--mute)}
+.ib{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--soft);display:grid;place-items:center;cursor:pointer}
+.h4{font-size:14px;margin:12px 0 4px}
+.h4 span{color:var(--mute);font-weight:400}
+.nt{list-style:none;margin:0;padding:0}
+.nt li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:6px 0;font-size:14px}
+.nt time{color:var(--mute);font-variant-numeric:tabular-nums}
+.ban{position:absolute;top:8px;left:10px;right:10px;z-index:5;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 8px 22px rgba(0,0,0,.2);transform:translateY(-140%);transition:transform .35s}
+.ban.sh{transform:none}
+.ban b{display:block;font-size:13px;color:var(--mute)}
+.ban span{font-size:14px;font-weight:600}
+.nav{background:#15171a;color:#fff;display:flex;gap:12px;align-items:center;padding:6px 18px 16px;flex:none}
+.nav small{display:block;font-size:13px;color:#c9cdd2}
+.nav b{display:block;font-size:22px;line-height:1.25;color:#ffc20e}
+.nav span{font-size:14px}
+.turn{display:grid;justify-items:center;gap:2px;flex:none;width:70px;text-align:center}
+.turn svg{width:40px;height:40px;stroke:#fff;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s}
+.turn span{font-size:13px;line-height:1.2}
+.dr1{display:flex;align-items:center;gap:12px}
+.spd{width:60px;height:60px;border-radius:50%;border:3px solid var(--ink);display:grid;place-content:center;text-align:center;flex:none;line-height:1.05}
+.spd b{font-size:21px}
+.spd small{font-size:13px}
+.spd.fast{border-color:var(--red);color:var(--red)}
+.di{flex:1}
+.di b{display:block}
+.di span{font-size:13px;color:var(--mute)}
+.sos{background:var(--red);color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 14px;font-weight:700;cursor:pointer}
+.hint{font-size:13px;color:var(--mute);margin:0 0 4px}
+.sl2{list-style:none;margin:0;padding:0}
+.sl2 li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.sl2 li:last-child{border:0}
+.sl2 li span{flex:1}
+.sl2 button{min-height:44px;min-width:60px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.sl2 button[data-a=on][aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sl2 button[data-a=abs][aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.sl2 button:disabled{opacity:.45;cursor:not-allowed}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:24px;z-index:6}
+.modal[hidden]{display:none}
+.modal>div{background:var(--card);border-radius:18px;padding:20px;text-align:center}
+.modal b{color:var(--red);font-size:18px}
+.modal button{min-height:44px;padding:0 26px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.land{fill:var(--land)}
+.des{fill:var(--sand)}
+.hill{fill:var(--hill)}
+.urb{fill:var(--urb)}
+.park{fill:var(--park)}
+.nile{fill:none;stroke:var(--water);stroke-width:24;stroke-linecap:round;stroke-linejoin:round}
+.mn{fill:none;stroke:var(--minor);stroke-width:1.4}
+.rc{fill:none;stroke:var(--cas);stroke-width:6.6;stroke-linecap:round;stroke-linejoin:round}
+.rd{fill:none;stroke:var(--road);stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+.gc{fill:none;stroke:var(--cas);stroke-width:9.5;stroke-linecap:round}
+.gr{fill:none;stroke:var(--ring);stroke-width:7;stroke-linecap:round}
+.rw{fill:none;stroke:var(--road);stroke-width:4}
+.rt{fill:none;stroke-width:calc(var(--k,1)*4.5px);stroke-linecap:round;stroke-linejoin:round}
+.rt.sel{stroke-width:calc(var(--k,1)*7px)}
+.ps{fill:none;stroke:var(--ps);stroke-width:calc(var(--k,1)*4.7px);stroke-linecap:round;stroke-linejoin:round}
+.ps.sel{stroke-width:calc(var(--k,1)*7.2px)}
+.big .rt{stroke-width:calc(var(--k,1)*7px)}
+.big .ps{stroke-width:calc(var(--k,1)*7.2px)}
+.sk{transform:scale(var(--k,1))}
+.sc{fill:var(--card);stroke-width:2.5}
+.sc.nx{fill:#ffc20e;stroke:#15171a}
+.lb{fill:var(--mute);font-size:calc(var(--k,1)*13px);font-weight:500;text-anchor:middle;paint-order:stroke;stroke:var(--land);stroke-width:calc(var(--k,1)*3.5px);stroke-linejoin:round}
+.lb .w{fill:light-dark(#3a7caf,#7bb8e4);stroke:var(--water)}
+.tx{font-size:13px;font-weight:600;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--land);stroke-width:3.5px;stroke-linejoin:round}
+.pin{fill:var(--ink)}
+.bus{cursor:pointer}
+.by{fill:#ffc20e;stroke:#15171a;stroke-width:1.3}
+.bw{fill:#15171a}
+.bk{fill:rgba(0,0,0,.14)}
+.bt{fill:#fff;font-size:10.5px;font-weight:700;text-anchor:middle}
+.bg{stroke:var(--card);stroke-width:2}
+.pl{opacity:0}
+.bus.on .pl{animation:pl 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pl{from{transform:scale(.5);opacity:.55}to{transform:scale(1.9);opacity:0}}
+@media(max-width:600px){.tabs{order:3;width:100%}.tabs a{flex:1;justify-content:center;padding:0 4px;font-size:14px}.clk span{font-size:24px}.phone{height:700px;border-radius:40px}.scr{border-radius:30px}.mapbox{height:430px}.facts{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.tok,.live i,.bus.on .pl{animation:none}.ban,.turn svg{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="row">
+  <div class="brand">
+   <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#15171a"/><rect x="10" y="8" width="24" height="24" rx="5" fill="#ffc20e"/><rect x="13.5" y="11.5" width="17" height="8.5" rx="1.5" fill="#15171a"/><circle cx="15.5" cy="26" r="2" fill="#15171a"/><circle cx="28.5" cy="26" r="2" fill="#15171a"/><rect x="12" y="32" width="4" height="4" rx="1" fill="#ffc20e"/><rect x="28" y="32" width="4" height="4" rx="1" fill="#ffc20e"/></svg>
+   <div><b>مشوار</b><span>نموذج أولي لتطبيق توصيل المدارس</span></div>
+  </div>
+  <nav class="tabs" aria-label="الواجهات">
+   <a href="#admin" data-v="admin">لوحة الإدارة</a>
+   <a href="#parent" data-v="parent">ولي الأمر</a>
+   <a href="#driver" data-v="driver">قائد الباص</a>
+  </nav>
+  <div class="sim">
+   <button class="pb" id="play" aria-label="تشغيل أو إيقاف المحاكاة"></button>
+   <div class="clk"><span id="clk">06:58</span><small>وقت الرحلة</small></div>
+   <label class="vh" for="spd">سرعة المحاكاة</label>
+   <select id="spd"><option value="10">×10</option><option value="30" selected>×30</option><option value="60">×60</option></select>
+  </div>
+ </div>
+ <div class="scrub"><span>06:40</span><input type="range" id="tr" min="400" max="470" step="0.05" value="418" aria-label="شريط وقت الرحلة"><span>07:50</span></div>
+ <p class="demo">نسخة عرض: الأسماء والمسارات تجريبية، والحركة محاكاة لما سيرسله GPS الباص في التطبيق الحقيقي.</p>
+</header>
+
+<main>
+<section class="view" id="v-admin">
+ <div class="band">
+  <h1 id="aT">الباصات في الطريق إلى المدرسة</h1>
+  <p class="sub">رحلة الصباح إلى مدرسة الأفق في التجمع الخامس: 5 باصات من 5 مناطق في القاهرة. اضغط على أي باص لتفاصيله، أو حرّك شريط الوقت أعلى الصفحة لترى الرحلة كاملة.</p>
+  <div class="kp" id="kp"></div>
+ </div>
+ <div class="band dash">
+  <aside class="side">
+   <div class="card"><h2>الباصات</h2><div id="bl"></div></div>
+   <div class="card" id="dt"></div>
+  </aside>
+  <div class="main">
+   <div class="mapbox">
+    <svg id="mA" role="img" aria-label="خريطة حية لمواقع الباصات الخمسة"></svg>
+    <div class="live"><i></i>مباشر، تحديث كل 5 ثوانٍ</div>
+    <div class="mapui"><button id="fAll" aria-pressed="true">كل الباصات</button><button id="fBus" aria-pressed="false">تتبع الباص المحدد</button></div>
+   </div>
+   <div class="two">
+    <div class="card"><h2>التنبيهات والأحداث</h2><ol class="feed" id="fd"></ol></div>
+    <div class="card"><h2 id="pkT">آخر إشارة GPS</h2><pre id="pk" dir="ltr"></pre><p class="note">هذا ما يرسله تطبيق قائد الباص للسيرفر كل 5 ثوانٍ. من هذه النقاط تُرسم الحركة على الخريطة وتُحسب السرعة ووقت الوصول والتأخير.</p></div>
+   </div>
+  </div>
+ </div>
+ <div class="band how">
+  <h2 class="h2">كيف تعرف اللوحة مكان كل باص؟</h2>
+  <p class="sub">التتبع يعمل بفكرة تطبيقات التوصيل نفسها: الباص يرسل موقعه، والسيرفر يحسب، وكل شاشة ترى النقطة نفسها في اللحظة نفسها.</p>
+  <div class="flow"><span class="tok" aria-hidden="true"></span>
+   <div class="stn"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="12" width="28" height="24" rx="6" fill="#ffc20e" stroke="currentColor" stroke-width="2.5"/><rect x="11" y="16" width="20" height="8" rx="2" fill="currentColor"/><circle cx="13" cy="38" r="3.5" fill="currentColor"/><circle cx="29" cy="38" r="3.5" fill="currentColor"/><path d="M36 9a7 7 0 0 1 6 6M36 3a13 13 0 0 1 11 11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><h3>الباص يرسل موقعه</h3><p>تطبيق قائد الباص (أو جهاز GPS مثبت) يرسل خط العرض والطول والسرعة والاتجاه كل 5 ثوانٍ.</p></div>
+   <div class="stn"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="8" y="27" width="32" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="15" cy="14.5" r="2.6" fill="#ffc20e" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="33.5" r="2.6" fill="#ffc20e" stroke="currentColor" stroke-width="1.5"/><path d="M23 14.5h11M23 33.5h11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><h3>السيرفر يحلل</h3><p>يطابق كل نقطة مع خط السير، ويحسب وقت الوصول لكل محطة، ويكتشف التأخير والسرعة الزائدة والتوقف الطويل.</p></div>
+   <div class="stn"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M18 41h12M24 34v7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M11 28c6-2 7-11 14-11s8 5 12 3" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><circle cx="25" cy="17" r="4" fill="#ffc20e" stroke="currentColor" stroke-width="2"/></svg></div><h3>الإدارة ترى كل الباصات</h3><p>الخريطة تتحدث مباشرة، والتنبيهات تظهر فور حدوثها مع رقم الباص واسم السائق ومكانه.</p></div>
+   <div class="stn"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 14a5.5 5.5 0 0 0-5.5 5.5v4.5l-2 3h15l-2-3v-4.5A5.5 5.5 0 0 0 24 14z" fill="#ffc20e" stroke="currentColor" stroke-width="2"/><path d="M21.5 30.5a2.5 2.5 0 0 0 5 0" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><h3>ولي الأمر يُبلَّغ</h3><p>يرى باص ابنه فقط، ويصله إشعار قبل الوصول بعشر دقائق، وعند ركوب الطالب، وعند وصوله المدرسة.</p></div>
+  </div>
+  <p class="tech">بين كل إشارتين يرسم التطبيق حركة الباص بسلاسة على الطريق، لذلك يبدو متحركاً بنعومة كما في أوبر. في النسخة الحقيقية: خرائط Google أو Mapbox، سيرفر يستقبل المواقع لحظياً، وتطبيقان للموبايل (ولي الأمر وقائد الباص) مع لوحة الإدارة على الويب.</p>
+ </div>
+</section>
+
+<section class="view" id="v-parent" hidden>
+ <div class="band app">
+  <div class="ah">
+   <h1>ولي الأمر يرى باص ابنه لحظة بلحظة</h1>
+   <p class="sub">الباص نفسه الذي تراه الإدارة، لكن ولي الأمر يرى باص ابنه فقط: أين هو الآن، ومتى يصل لمحطته، ومتى ركب ووصل المدرسة.</p>
+   <label for="kid">جرّب كولي أمر الطالب</label>
+   <select id="kid"></select>
+  </div>
+  <div class="ap">
+   <div class="phone"><div class="scr">
+    <div class="sbar"><b class="ptime">06:58</b><span class="sbi"></span></div>
+    <div class="aph" id="pH"></div>
+    <div class="pm"><svg id="mP" role="img" aria-label="خريطة تتبع باص الطالب"></svg><div class="chip" id="pC"></div></div>
+    <div class="sheet" id="pS"></div>
+    <div class="ban" id="pB" role="status"></div>
+   </div></div>
+  </div>
+  <ul class="af">
+   <li><div><b>وقت وصول دقيق للمحطة</b><span>يتحدث كل بضع ثوانٍ حسب مكان الباص الفعلي والزحام، مثل تطبيقات التوصيل.</span></div></li>
+   <li><div><b>إشعارات تلقائية</b><span>قبل وصول الباص بعشر دقائق، عند وصوله للمحطة، عند ركوب الطالب، وعند وصوله المدرسة.</span></div></li>
+   <li><div><b>خصوصية</b><span>ولي الأمر يرى الباص أثناء الرحلة فقط، ولا يرى بيانات باقي الطلاب.</span></div></li>
+   <li><div><b>تواصل مباشر</b><span>اتصال أو رسالة لقائد الباص أو المشرفة من داخل التطبيق.</span></div></li>
+  </ul>
+ </div>
+</section>
+
+<section class="view" id="v-driver" hidden>
+ <div class="band app">
+  <div class="ah">
+   <h1>قائد الباص: الطريق والطلاب في شاشة واحدة</h1>
+   <p class="sub">موبايل قائد الباص هو نفسه جهاز التتبع. التطبيق يوجهه للمحطة التالية ويسجل ركوب وغياب كل طالب، وكل ضغطة تظهر فوراً عند الإدارة وولي الأمر.</p>
+   <label for="drv">جرّب كقائد الباص</label>
+   <select id="drv"></select>
+  </div>
+  <div class="ap">
+   <div class="phone"><div class="scr">
+    <div class="sbar dk"><b class="ptime">06:58</b><span class="sbi"></span></div>
+    <div class="nav" id="dN"></div>
+    <div class="pm"><svg id="mD" role="img" aria-label="خريطة ملاحة قائد الباص"></svg></div>
+    <div class="sheet" id="dS"></div>
+    <div class="modal" id="dM" hidden><div><b>تم إرسال تنبيه الطوارئ</b><p>وصل للإدارة مع موقع الباص الحالي، وسيتواصل معك المشرف فوراً. افتح لوحة الإدارة لترى التنبيه.</p><button id="dMo">حسناً</button></div></div>
+   </div></div>
+  </div>
+  <ul class="af">
+   <li><div><b>التطبيق هو جهاز التتبع</b><span>موبايل قائد الباص يرسل الموقع كل 5 ثوانٍ، فلا حاجة لجهاز إضافي (ويمكن إضافة GPS ثابت في الباص لاحقاً).</span></div></li>
+   <li><div><b>ملاحة بالترتيب</b><span>المحطة التالية والمسافة والوقت والاتجاه، حسب خط السير الذي تحدده الإدارة.</span></div></li>
+   <li><div><b>تسجيل الركوب والغياب</b><span>زر لكل طالب، وولي الأمر يصله إشعار فوراً. جرّب الضغط على «ركب» أو «غائب» حين يصل الباص للمحطة (المحاكاة تبطئ تلقائياً عند التوقف).</span></div></li>
+   <li><div><b>زر طوارئ</b><span>يرسل تنبيهاً للإدارة مع موقع الباص الحالي. جرّبه ثم افتح لوحة الإدارة.</span></div></li>
+  </ul>
+ </div>
+</section>
+</main>
+<footer class="band ft">نموذج أولي للعرض على العميل. اسم التطبيق والمدرسة والأسماء والمسارات كلها بيانات تجريبية، والحركة على الخريطة محاكاة وليست GPS حقيقياً.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const z2=n=>String(n).padStart(2,'0');
+const hm=m=>{const x=Math.floor(m+1e-6);return z2(Math.floor(x/60))+':'+z2(x%60)};
+const hms=m=>{const x=Math.floor(m*60+1e-6);return z2(Math.floor(x/3600))+':'+z2(Math.floor(x/60)%60)+':'+z2(x%60)};
+const mins=x=>{x=Math.max(0,Math.round(x));return x<1?'أقل من دقيقة':x===1?'دقيقة':x===2?'دقيقتين':x<=10?x+' دقائق':x+' دقيقة'};
+const nB=n=>n===1?'باص واحد':n===2?'باصان':n+' باصات';
+const nS=n=>n===0?'لا طلاب':n===1?'طالب واحد':n===2?'طالبان':n<=10?n+' طلاب':n+' طالباً';
+const setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const T0=400,T1=470,TS=418,DW=1.5,KM=0.037,SCH='مدرسة الأفق';
+const C=['#2563eb','#db2777','#15803d','#7c3aed','#ea580c'];
+const nd=new Date(),DAY=nd.getFullYear()+'-'+z2(nd.getMonth()+1)+'-'+z2(nd.getDate());
+
+const BUSES=[
+{id:1,area:'الزمالك',driver:'محمود عبد الحميد',sup:'أ. نجلاء فؤاد',plate:'ب ج د 4821',start:400,v:19,
+ pts:[[95,180],[102,205],[106,232],[130,250],[150,262],[160,290],[210,290],[270,272],[330,262],[400,280],[470,292],[560,300],[640,312],[700,312],[735,305]],
+ stops:[[0,'شارع 26 يوليو',['فريدة مصطفى','علي حسام','نور الدين ياسر']],[2,'شارع البرازيل',['تميم عمرو','لارا أيمن','زياد هشام']],[5,'جاردن سيتي',['ملك شريف','حمزة وائل','رقية مجدي','سليم أشرف']]],
+ dwell:{1:4},abs:[[1,1]]},
+{id:2,area:'المعادي',driver:'سيد إبراهيم',sup:'أ. هبة سامي',plate:'س م ر 3157',start:414,v:17,
+ pts:[[200,530],[205,510],[222,495],[245,498],[280,505],[315,500],[380,505],[460,500],[540,470],[580,425],[625,385],[680,352],[715,330],[735,305]],
+ stops:[[0,'شارع 9',['سلمى عادل','عمر خالد','ليلى حسن']],[3,'دجلة',['آدم شريف','جنى محمود']],[5,'زهراء المعادي',['يوسف أحمد','مريم طارق','كريم سامح','هنا وليد']]]},
+{id:3,area:'المقطم',driver:'حسن فتحي',sup:'أ. منى رشاد',plate:'ق ط ع 6402',start:406,v:17,
+ pts:[[285,345],[300,362],[325,378],[355,372],[380,360],[430,345],[500,335],[570,330],[640,325],[700,318],[735,305]],
+ stops:[[0,'ميدان النافورة',['يحيى إسلام','سارة رامي','مالك عصام']],[2,'الهضبة الوسطى',['جود باسم','أنس محمد']],[4,'شارع الأبراج',['تاليا كريم','عبد الرحمن نبيل','حبيبة سعيد']]],
+ zones:[[170,290,.45]],jam:'الطريق الدائري'},
+{id:4,area:'مدينة نصر',driver:'أشرف كمال',sup:'أ. داليا حسين',plate:'ن ص ر 2290',start:412,v:17,
+ pts:[[360,190],[378,203],[395,222],[408,232],[430,245],[452,253],[500,262],[560,275],[620,290],[690,300],[735,305]],
+ stops:[[0,'عباس العقاد',['ياسين عمرو','نادين فادي','معاذ أحمد']],[3,'مكرم عبيد',['رنا حازم','إياد طارق','جميلة ممدوح']],[5,'الحي العاشر',['سيف هاني','ريم عاطف']]],
+ zones:[[230,330,2.2]],fast:'محور المشير طنطاوي'},
+{id:5,area:'مصر الجديدة',driver:'رضا منصور',sup:'أ. إيمان علي',plate:'م ج د 7715',start:410,v:18,
+ pts:[[340,98],[352,110],[375,122],[398,127],[435,122],[470,122],[520,145],[560,190],[600,240],[650,275],[700,295],[735,305]],
+ stops:[[0,'الكوربة',['آسر رأفت','كنزي وليد','بلال صبري']],[3,'ميدان الحجاز',['دارين أسامة','عمر فاروق']],[5,'شيراتون',['ماريا جورج','مازن ياسر','لين خالد']]]}
+];
+const KIDS=[[1,2,0],[0,2,0],[2,2,0],[3,2,0],[4,1,0]];
+const TOT=BUSES.reduce((a,b)=>a+b.stops.reduce((c,s)=>c+s[2].length,0),0);
+
+function cr(P){const s=[];let d='M'+P[0][0]+','+P[0][1];
+ for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],q=P[i+1],p3=P[i+2]||P[i+1];
+  const c1=[p1[0]+(q[0]-p0[0])/6,p1[1]+(q[1]-p0[1])/6],c2=[q[0]-(p3[0]-p1[0])/6,q[1]-(p3[1]-p1[1])/6];
+  s.push([p1,c1,c2,q]);d+='C'+c1[0].toFixed(1)+','+c1[1].toFixed(1)+' '+c2[0].toFixed(1)+','+c2[1].toFixed(1)+' '+q[0]+','+q[1];}
+ return {d,s}}
+function geo(P){const {d,s}=cr(P),dx=[P[0][0]],dy=[P[0][1]],dl=[0],at=[0];let L=0,px=P[0][0],py=P[0][1];
+ s.forEach(([a,b,c,e])=>{for(let j=1;j<=30;j++){const u=j/30,v=1-u,x=v*v*v*a[0]+3*v*v*u*b[0]+3*v*u*u*c[0]+u*u*u*e[0],y=v*v*v*a[1]+3*v*v*u*b[1]+3*v*u*u*c[1]+u*u*u*e[1];L+=Math.hypot(x-px,y-py);px=x;py=y;dx.push(x);dy.push(y);dl.push(L)}at.push(L)});
+ const N=Math.floor(L),X=new Float32Array(N+1),Y=new Float32Array(N+1);let j=0;
+ for(let i=0;i<=N;i++){while(j<dl.length-2&&dl[j+1]<i)j++;const f=Math.min(1,Math.max(0,(i-dl[j])/((dl[j+1]-dl[j])||1)));X[i]=dx[j]+(dx[j+1]-dx[j])*f;Y[i]=dy[j]+(dy[j+1]-dy[j])*f}
+ return {d,N,X,Y,at}}
+const pt=(g,L)=>{L=Math.max(0,Math.min(g.N,L));const i=Math.min(Math.floor(L),g.N-1),f=L-i;return [g.X[i]+(g.X[i+1]-g.X[i])*f,g.Y[i]+(g.Y[i+1]-g.Y[i])*f]};
+const ang=(g,L)=>{const a=pt(g,L-4),b=pt(g,L+4);return Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI};
+
+BUSES.forEach((b,bi)=>{
+ b.c=C[bi];b.g=geo(b.pts);const g=b.g;b.SL=b.stops.map(s=>g.at[s[0]]);
+ const vf=i=>{let f=1;(b.zones||[]).forEach(z=>{if(i>=z[0]&&i<z[1])f=z[2]});return b.v*f};
+ b.tc=new Float32Array(g.N+1);b.tp=new Float32Array(g.N+1);
+ for(let i=1;i<=g.N;i++){b.tc[i]=b.tc[i-1]+1/vf(i-.5);b.tp[i]=b.tp[i-1]+1/b.v}
+ b.ph=[];b.arr=[];b.dep=[];let t=b.start;
+ b.SL.forEach((L,k)=>{
+  if(k>0){const a=Math.round(b.SL[k-1]),z=Math.round(L),t1=t+b.tc[z]-b.tc[a];b.ph.push({m:'move',t0:t,t1,a,z});t=t1}
+  const dw=(b.dwell&&b.dwell[k])||DW;b.arr[k]=t;b.ph.push({m:'dwell',k,t0:t,t1:t+dw,L});t+=dw;b.dep[k]=t});
+ const la=Math.round(b.SL[b.SL.length-1]);b.end=t+b.tc[g.N]-b.tc[la];b.ph.push({m:'move',t0:t,t1:b.end,a:la,z:g.N});
+ b.pa=b.SL.map((L,k)=>b.start+k*DW+b.tp[Math.round(L)]);b.pend=b.start+b.SL.length*DW+b.tp[g.N];
+});
+
+function st(b,t){
+ if(t<b.start)return{m:'idle',L:0,v:0,k:0};
+ for(const p of b.ph){if(t<p.t1){
+  if(p.m==='dwell')return{m:'dwell',L:p.L,v:0,k:p.k,e:t-p.t0};
+  const tg=b.tc[p.a]+(t-p.t0);let lo=p.a,hi=p.z;
+  while(hi-lo>1){const md=(lo+hi)>>1;if(b.tc[md]<=tg)lo=md;else hi=md}
+  const dt=(b.tc[hi]-b.tc[lo])||1,L=lo+(tg-b.tc[lo])/dt;
+  return{m:'move',L,v:1/dt,k:b.SL.findIndex(x=>x>L+.5)}}}
+ return{m:'done',L:b.g.N,v:0,k:-1}}
+function delay(b,s,t){
+ if(s.m==='idle')return 0;if(s.m==='done')return b.end-b.pend;
+ if(s.m==='dwell')return t-(b.pa[s.k]+Math.min(s.e,DW));
+ return t-(b.start+b.SL.filter(x=>x<s.L).length*DW+b.tp[Math.floor(s.L)])}
+const timeAt=(b,L)=>{for(const p of b.ph)if(p.m==='move'&&L>=p.a&&L<=p.z)return p.t0+b.tc[Math.round(L)]-b.tc[p.a];return b.start};
+const OV={},XEV=[];
+const isAbs=(b,k,j)=>(b.abs||[]).some(a=>a[0]===k&&a[1]===j);
+function stu(b,k,j,t){
+ const o=OV[b.id+'-'+k+'-'+j],n=b.stops[k][2].length,ab=isAbs(b,k,j);let r='wait';
+ if(o&&t>=o.t)r=o.s;else if(t>=b.dep[k])r=ab?'abs':'on';else if(t>=b.arr[k]&&!ab&&t-b.arr[k]>=(j+1)/(n+1)*DW)r='on';
+ if(r==='on'&&t>=b.end)r='sch';return r}
+const bn=b=>'باص '+b.id+' ('+b.area+')';
+
+const EV=[];
+BUSES.forEach(b=>{
+ EV.push({t:b.start,ty:'i',f:()=>'بدأ '+bn(b)+' رحلته'});
+ b.stops.forEach((s,k)=>{
+  if(b.dep[k]-b.arr[k]>2.4)EV.push({t:b.arr[k]+2.4,ty:'w',f:()=>bn(b)+' متوقف في '+s[1]+' أكثر من المعتاد'});
+  EV.push({t:b.dep[k],ty:'i',f:()=>{const r=s[2].map((n,j)=>stu(b,k,j,b.dep[k]+1e-4)),ab=s[2].filter((n,j)=>r[j]==='abs');return 'غادر '+bn(b)+' محطة '+s[1]+': ركب '+(s[2].length-ab.length)+(ab.length?'، غياب '+ab.join('، '):'')}})});
+ EV.push({t:b.end,ty:'ok',f:()=>'وصل '+bn(b)+' إلى المدرسة'});
+ let w=0;for(let t=b.start;t<b.end&&!w;t+=.1){if(delay(b,st(b,t),t)>3){w=1;EV.push({t,ty:'a',f:()=>bn(b)+' متأخر 3 دقائق عن خط السير بسبب زحام على '+b.jam})}}
+ (b.zones||[]).forEach(z=>{if(z[2]>1)EV.push({t:timeAt(b,z[0])+.3,ty:'a',f:()=>bn(b)+' تجاوز السرعة المسموحة: '+Math.round(b.v*z[2]*2.22)+' كم/س على '+b.fast})});
+});
+
+const NILE=[[172,660],[178,560],[176,500],[165,430],[150,370],[138,320],[124,270],[110,225],[99,185],[89,140],[80,80],[72,0],[64,-100]];
+const RING=[[-60,30],[150,10],[330,15],[470,30],[560,90],[580,200],[578,330],[566,450],[500,535],[380,565],[250,575],[150,570],[40,560],[-80,540]];
+const ROADS=[[[128,240],[140,270],[153,320],[165,370],[180,430],[190,500],[193,560],[196,660]],[[150,262],[200,240],[250,215],[300,180],[345,140],[365,120]],[[205,290],[230,360],[240,430],[230,505]],[[470,292],[560,255],[660,215],[800,170],[980,140]],[[640,312],[760,318],[980,322]],[[700,120],[715,300],[730,450],[740,640]],[[365,120],[420,80],[470,60]],[[60,-80],[55,200],[40,400],[20,640]],[[-40,250],[60,245],[100,240],[128,240]],[[315,500],[330,430],[355,372]],[[560,190],[640,205],[720,195],[820,190]]];
+const DIS=[[100,207,15,-17],[165,252,30,8],[160,300,16,0],[215,505,42,28],[318,500,28,0],[330,372,40,-15],[410,228,55,32],[368,115,46,-8],[245,190,36,10],[150,120,40,5],[50,320,60,12],[50,170,42,-5],[722,330,95,4],[640,215,40,0],[238,420,30,20],[810,215,45,-6]];
+function grid(cx,cy,r,a,sp){let d='';const ca=Math.cos(a*Math.PI/180),sa=Math.sin(a*Math.PI/180);
+ [[ca,sa],[-sa,ca]].forEach(([ux,uy])=>{const nx=-uy,ny=ux;for(let o=-r+sp/2;o<r;o+=sp){const h=Math.sqrt(r*r-o*o),mx=cx+nx*o,my=cy+ny*o;d+='M'+(mx-ux*h).toFixed(1)+','+(my-uy*h).toFixed(1)+'L'+(mx+ux*h).toFixed(1)+','+(my+uy*h).toFixed(1)}});return d}
+const BASE=(()=>{let u='',m='';DIS.forEach(([x,y,r,a])=>{u+='<circle class="urb" cx="'+x+'" cy="'+y+'" r="'+(r+6)+'"/>';m+=grid(x,y,r,a,8)});
+ const rd=ROADS.map(p=>cr(p).d).concat(BUSES.map(b=>b.g.d)).map(d=>'<path d="'+d+'"/>').join(''),rg=cr(RING).d;
+ return '<rect class="land" x="-700" y="-600" width="2400" height="1900"/><path class="des" d="M578,-600H1700V1300H560Z"/><ellipse class="hill" cx="335" cy="372" rx="70" ry="42"/>'+u+
+ '<ellipse class="park" cx="205" cy="282" rx="12" ry="9"/><ellipse class="park" cx="372" cy="140" rx="9" ry="7"/><ellipse class="park" cx="655" cy="455" rx="42" ry="16"/><ellipse class="park" cx="482" cy="322" rx="14" ry="9"/>'+
+ '<path class="mn" d="'+m+'"/><path class="nile" d="'+cr(NILE).d+'"/><ellipse class="urb" cx="101" cy="205" rx="7" ry="32" transform="rotate(-17 101 205)"/>'+
+ '<rect class="urb" x="470" y="28" width="100" height="70" rx="8"/><g class="rc">'+rd+'<path d="M482,44L562,72M480,70L556,98"/></g><g class="rd">'+rd+'</g><path class="rw" d="M482,44L562,72M480,70L556,98"/><path class="gc" d="'+rg+'"/><path class="gr" d="'+rg+'"/>'})();
+const LB=[['الزمالك',66,236],['وسط البلد',182,234],['جاردن سيتي',186,318],['الجيزة',50,330],['النيل',150,420,1],['المعادي',232,552],['زهراء المعادي',335,528],['المقطم',318,410],['مدينة نصر',482,228],['مصر الجديدة',330,76],['المطار',520,20],['العباسية',250,170],['التجمع الخامس',800,385],['الطريق الدائري',616,478],['الرحاب',640,172]];
+const LBL='<g class="lb">'+LB.map(l=>'<text x="'+l[1]+'" y="'+l[2]+'"'+(l[3]?' class="w"':'')+'>'+l[0]+'</text>').join('')+'</g>';
+const SCHOOL='<g transform="translate(735,305)"><g class="sk"><rect x="-13" y="-13" width="26" height="26" rx="7" fill="#15171a" stroke="#fff" stroke-width="2"/><path d="M-7,6V-2L0,-7L7,-2V6Z" fill="#ffc20e"/><text class="tx" y="30">'+SCH+'</text></g></g>';
+const busHTML=(b,i)=>'<g class="bus" data-i="'+i+'"><g class="sk"><circle class="pl" r="15" fill="'+b.c+'"/><g class="bd"><rect class="by" x="-13" y="-6.5" width="26" height="13" rx="3.5"/><rect class="bk" x="-9" y="-4.5" width="12" height="9" rx="1"/><rect class="bw" x="5" y="-5" width="5" height="10" rx="1.5"/></g><g transform="translate(0,-17)"><circle class="bg" r="8.5" fill="'+b.c+'"/><text class="bt" y="3.7">'+b.id+'</text></g></g></g>';
+const pinHTML=(bi,k,lab)=>{const p=BUSES[bi].pts[BUSES[bi].stops[k][0]];return '<g transform="translate('+p[0]+','+p[1]+')"><g class="sk"><path class="pin" d="M0,0C-5,-7 -11,-12 -11,-20A11,11 0 1 1 11,-20C11,-12 5,-7 0,0Z"/><circle cy="-20" r="4.5" fill="#ffc20e"/><text class="tx" y="-37">'+lab+'</text></g></g>'};
+
+function mkMap(id,ids,o){o=o||{};const svg=document.getElementById(id);let r='',s='',bs='';
+ ids.forEach(i=>{const b=BUSES[i];r+='<path class="rt" data-i="'+i+'" d="'+b.g.d+'" stroke="'+b.c+'"/><path class="ps" data-i="'+i+'" d="'+b.g.d+'" pathLength="1000" stroke-dasharray="0 1000"/>';
+  b.stops.forEach((x,k)=>{const p=b.pts[x[0]];s+='<g transform="translate('+p[0]+','+p[1]+')"><g class="sk"><circle class="sc" data-i="'+i+'" data-k="'+k+'" r="5" stroke="'+b.c+'"/></g></g>'});bs+=busHTML(b,i)});
+ svg.innerHTML=BASE+'<g>'+r+'</g><g>'+s+'</g>'+LBL+SCHOOL+(o.pin||'')+'<g>'+bs+'</g>';svg.classList.toggle('big',!!o.big);
+ const m={svg,cur:null,bus:ids.map(i=>{const g=svg.querySelector('.bus[data-i="'+i+'"]');return{i,g,bd:g.querySelector('.bd'),ps:svg.querySelector('.ps[data-i="'+i+'"]'),rt:svg.querySelector('.rt[data-i="'+i+'"]')}})};
+ if(o.big)m.bus.forEach(x=>x.g.classList.add('on'));return m}
+function drawMap(m,tg){const cw=m.svg.clientWidth,ch=m.svg.clientHeight;if(!cw||!ch)return;
+ if(!m.cur)m.cur=tg.slice();else for(let j=0;j<3;j++)m.cur[j]+=(tg[j]-m.cur[j])*.12;
+ const cx=m.cur[0],cy=m.cur[1],w=m.cur[2],h=w*ch/cw;
+ m.svg.setAttribute('viewBox',(cx-w/2).toFixed(2)+' '+(cy-h/2).toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2));
+ m.svg.style.setProperty('--k',(w/cw).toFixed(4));
+ m.bus.forEach(o=>{const s=S[o.i],b=BUSES[o.i];o.g.setAttribute('transform','translate('+s.x.toFixed(2)+','+s.y.toFixed(2)+')');o.bd.setAttribute('transform','rotate('+s.a.toFixed(1)+')');o.ps.setAttribute('stroke-dasharray',(s.L/b.g.N*1000).toFixed(1)+' 1000')})}
+
+let t=TS,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,spd=30,view='admin',sel=1,fol=false,kid=0,drv=1,last=performance.now(),lastUI=0,drag=false,S=[],pKey=null;
+function calc(){S=BUSES.map(b=>{const s=st(b,t),p=pt(b.g,s.L);s.x=p[0];s.y=p[1];s.a=ang(b.g,s.L);s.d=delay(b,s,t);s.kmh=s.m==='move'?Math.round(s.v*2.22*(1+.05*Math.sin(t*9+b.id*2))):0;return s})}
+const mA=mkMap('mA',[0,1,2,3,4]);let mP,mD;
+function buildP(){const[bi,k,j]=KIDS[kid];mP=mkMap('mP',[bi],{big:1,pin:pinHTML(bi,k,'محطة '+BUSES[bi].stops[k][2][j].split(' ')[0])});pKey=null}
+function buildD(){mD=mkMap('mD',[drv],{big:1})}
+buildP();buildD();
+const fullTg=m=>{const cw=m.svg.clientWidth||1,ch=m.svg.clientHeight||1,R=[55,55,740,510];let w=R[2];if(w*ch/cw<R[3])w=R[3]*cw/ch;return[R[0]+R[2]/2,R[1]+R[3]/2,w]};
+function tgP(){const[bi,k,j]=KIDS[kid],b=BUSES[bi],s=S[bi],r=stu(b,k,j,t),cw=mP.svg.clientWidth||1,ch=mP.svg.clientHeight||1;
+ if(r==='wait'&&s.m!=='done'){const p=b.pts[b.stops[k][0]],x0=Math.min(s.x,p[0]),x1=Math.max(s.x,p[0]),y0=Math.min(s.y,p[1]),y1=Math.max(s.y,p[1]);return[(x0+x1)/2,(y0+y1)/2-10,Math.max(150,(x1-x0)*1.5+40,((y1-y0)*1.5+70)*cw/ch)]}
+ const w=170,a=s.a*Math.PI/180;return[s.x+Math.cos(a)*w*.18,s.y+Math.sin(a)*w*.18,w]}
+function maps(){
+ if(view==='admin'){const s=S[sel];drawMap(mA,fol?[s.x,s.y,230]:fullTg(mA))}
+ else if(view==='parent')drawMap(mP,tgP());
+ else{const s=S[drv],w=140,a=s.a*Math.PI/180;drawMap(mD,[s.x+Math.cos(a)*w*.2,s.y+Math.sin(a)*w*.2,w])}}
+const cnt=(x,only)=>{let n=0;BUSES.forEach((b,i)=>{if(only!=null&&only!==i)return;b.stops.forEach((s,k)=>s[2].forEach((_,j)=>{if(stu(b,k,j,t)===x)n++}))});return n};
+function stat(i){const b=BUSES[i],s=S[i];
+ if(s.m==='idle')return['لم يبدأ بعد','n'];if(s.m==='done')return['وصل المدرسة','ok'];
+ if(s.kmh>80)return['سرعة زائدة '+s.kmh+' كم/س','late'];
+ if(s.m==='dwell')return['في المحطة',s.d>3?'late':'stop'];
+ if(s.d>3)return['متأخر '+Math.round(s.d)+' د','late'];return['في الطريق','go']}
+const nxt=i=>{const b=BUSES[i],s=S[i];return s.m==='idle'?'يبدأ '+hm(b.start):s.m==='done'?'وصل '+hm(b.end):s.m==='dwell'?'الآن: '+b.stops[s.k][1]:s.k>=0?'التالية: '+b.stops[s.k][1]:'التالية: المدرسة'};
+
+$('#bl').innerHTML=BUSES.map((b,i)=>'<button class="br" data-i="'+i+'" aria-pressed="false"><span class="no" style="background:'+b.c+'">'+b.id+'</span><span><span class="nm">باص '+b.id+' – '+b.area+'</span><span class="bs"><span class="pill"></span><span class="nx"></span></span></span><span class="eta"><b></b><small>الوصول للمدرسة</small></span><span class="bar"><i style="background:'+b.c+'"></i></span></button>').join('');
+const rows=$$('#bl .br');
+function uiA(){
+ const on=cnt('on'),sc=cnt('sch'),ab=cnt('abs'),done=S.filter(s=>s.m==='done').length,mov=S.filter(s=>s.m==='move'||s.m==='dwell').length;
+ const late=BUSES.map((b,i)=>i).filter(i=>S[i].m!=='idle'&&S[i].m!=='done'&&S[i].d>3);let ti;
+ if(done===5)ti='وصلت الباصات الخمسة إلى المدرسة، آخرها الساعة '+hm(Math.max(...BUSES.map(b=>b.end)));
+ else if(late.length===1)ti=nB(5-1)+' في الموعد، وباص '+BUSES[late[0]].area+' متأخر '+mins(S[late[0]].d);
+ else if(late.length>1)ti=nB(late.length)+' متأخرة عن الموعد، والباقي في الطريق';
+ else if(mov===0)ti='الباصات تستعد لرحلة الصباح';
+ else ti=(mov===5?'الباصات الخمسة':nB(mov))+' في الطريق إلى المدرسة، وكلها في الموعد';
+ setH($('#aT'),ti);
+ const rest=BUSES.filter((b,i)=>S[i].m!=='done'),nx=rest.length?rest.reduce((a,b)=>b.end<a.end?b:a):null;
+ const al=EV.concat(XEV).filter(e=>e.t<=t&&(e.ty==='a'||e.ty==='w')).sort((a,b)=>b.t-a.t);
+ setH($('#kp'),'<div><span>في الطريق الآن</span><b>'+mov+' من 5</b><small>'+(done?'وصل المدرسة: '+done:'أول انطلاق 06:40')+'</small></div>'+
+  '<div><span>طلاب في الباصات</span><b>'+on+'</b><small>في المدرسة '+sc+'، غياب '+ab+'، الإجمالي '+TOT+'</small></div>'+
+  '<div><span>'+(nx?'الوصول التالي للمدرسة':'آخر وصول للمدرسة')+'</span><b>'+(nx?hm(nx.end):hm(Math.max(...BUSES.map(b=>b.end))))+'</b><small>'+(nx?bn(nx):'كل الباصات وصلت')+'</small></div>'+
+  '<div class="'+(al.length?'hot':'')+'"><span>تنبيهات اليوم</span><b>'+al.length+'</b><small>'+(al.length?'آخرها '+hm(al[0].t)+' – باص '+(al[0].f().match(/باص (\d)/)||['',''])[1]:'لا توجد تنبيهات')+'</small></div>');
+ rows.forEach((r,i)=>{const b=BUSES[i],s=S[i],[sl,sc2]=stat(i);r.setAttribute('aria-pressed',i===sel);const p=r.querySelector('.pill');p.textContent=sl;p.className='pill '+sc2;
+  r.querySelector('.nx').textContent=nxt(i);r.querySelector('.eta b').textContent=hm(b.end);r.querySelector('.bar i').style.width=(s.L/b.g.N*100).toFixed(1)+'%'});
+ mA.bus.forEach(o=>{const x=o.i===sel;o.g.classList.toggle('on',x);o.rt.classList.toggle('sel',x);o.ps.classList.toggle('sel',x)});
+ const b=BUSES[sel],s=S[sel],[sl,sc2]=stat(sel),dl=Math.round(s.d);
+ const nxs=s.m==='dwell'?b.stops[s.k][1]+' (الآن)':s.m==='move'?(s.k>=0?b.stops[s.k][1]+' – '+hm(b.arr[s.k]):'المدرسة – '+hm(b.end)):s.m==='idle'?b.stops[0][1]+' – '+hm(b.start):'لا يوجد';
+ const dtx=s.m==='idle'?'':dl>0?' (متأخر '+dl+' د)':dl<0?' (مبكر '+(-dl)+' د)':' (في الموعد)';
+ setH($('#dt'),'<div class="dh"><span class="no" style="background:'+b.c+'">'+b.id+'</span><div><h2>باص '+b.id+' – '+b.area+'</h2><span class="pill '+sc2+'">'+sl+'</span></div></div>'+
+  '<dl class="facts"><div><dt>قائد الباص</dt><dd>'+b.driver+'</dd></div><div><dt>المشرفة</dt><dd>'+b.sup+'</dd></div><div><dt>رقم اللوحة</dt><dd>'+b.plate+'</dd></div><div><dt>السرعة</dt><dd>'+s.kmh+' كم/س</dd></div><div><dt>المحطة التالية</dt><dd>'+nxs+'</dd></div><div><dt>الوصول للمدرسة</dt><dd>'+hm(b.end)+dtx+'</dd></div></dl>'+
+  '<h3>الطلاب ('+cnt('on',sel)+' في الباص من '+b.stops.reduce((a,x)=>a+x[2].length,0)+')</h3>'+
+  b.stops.map((x,k)=>'<div class="sg"><div class="sn">'+x[1]+' <span>'+hm(b.arr[k])+'</span></div><div class="cps">'+x[2].map((n,j)=>'<span class="cp '+stu(b,k,j,t)+'">'+n+'</span>').join('')+'</div></div>').join('')+
+  '<p class="lgd"><span class="cp on">في الباص</span><span class="cp wait">في الانتظار</span><span class="cp abs">غائب</span><span class="cp sch">في المدرسة</span></p>');
+ const TG={a:'تنبيه',w:'ملاحظة',ok:'وصول'};
+ setH($('#fd'),EV.concat(XEV).filter(e=>e.t<=t).sort((a,c)=>c.t-a.t).slice(0,8).map(e=>'<li class="'+e.ty+'"><time>'+hm(e.t)+'</time><span>'+(TG[e.ty]?'<b class="tg">'+TG[e.ty]+'</b>':'')+e.f()+'</span></li>').join('')||'<li><span>لا أحداث بعد</span></li>');
+ const tq=Math.floor(t*12)/12,q=st(b,tq),p=pt(b.g,q.L),hd=Math.round((ang(b.g,q.L)+450)%360);
+ $('#pkT').textContent='آخر إشارة GPS من باص '+b.id;
+ setH($('#pk'),'{\n  "bus_id": "BUS-0'+b.id+'",\n  "lat": '+(30.13-p[1]/3000).toFixed(5)+',\n  "lng": '+(31.18+p[0]/2600).toFixed(5)+',\n  "speed_kmh": '+(q.m==='move'?Math.round(q.v*2.22):0)+',\n  "heading": '+hd+',\n  "on_board": '+cnt('on',sel)+',\n  "time": "'+DAY+'T'+hms(tq)+'+02:00"\n}');
+}
+const SBI='<svg width="58" height="12" viewBox="0 0 58 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="23" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="32" y="3" width="16" height="6" rx="1.5"/><rect x="54" y="4" width="2" height="4" rx="1" opacity=".5"/></svg>';
+$$('.sbi').forEach(e=>e.innerHTML=SBI);
+const ICALL='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
+const IMSG='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>';
+const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
+function pNotes(bi,k,j){const b=BUSES[bi],x=b.stops[k],f=x[2][j].split(' ')[0],n=x[2].length,o=OV[b.id+'-'+k+'-'+j],ab=isAbs(b,k,j),L=[[b.start,'بدأ الباص رحلة الصباح']];
+ if(b.arr[k]-b.start>3){const tn=Math.max(b.start+.2,b.arr[k]-10);L.push([tn,'الباص على بعد '+mins(b.arr[k]-tn)+' من محطة '+x[1]])}
+ L.push([b.arr[k],'وصل الباص إلى محطة '+x[1]]);
+ const gone=o?o.s==='abs':ab;
+ if(o)L.push([o.t,o.s==='on'?'ركب '+f+' الباص':'سجّل قائد الباص غياب '+f]);else if(ab)L.push([b.dep[k],'لم يركب '+f+' الباص، وتم تسجيل غيابه']);else L.push([b.arr[k]+(j+1)/(n+1)*DW,'ركب '+f+' الباص']);
+ if(!gone)L.push([b.end,'وصل '+f+' إلى المدرسة']);
+ return L.filter(z=>z[0]<=t).sort((a,c)=>c[0]-a[0])}
+function ban(el,txt){el.innerHTML='<b>مشوار، الآن</b><span>'+txt+'</span>';el.classList.add('sh');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('sh'),3800)}
+function uiP(){
+ const[bi,k,j]=KIDS[kid],b=BUSES[bi],s=S[bi],x=b.stops[k],nm=x[2][j],f=nm.split(' ')[0],r=stu(b,k,j,t);
+ setH($('#pH'),'<div><b>باص '+f+'</b><span>باص '+b.id+' – '+b.area+'، رحلة الصباح</span></div><span class="av">'+f[0]+'</span>');
+ let big,sm,ex='';
+ if(r==='sch'){big='وصل '+f+' إلى المدرسة';sm='الساعة '+hm(b.end)+'، واستلمته '+b.sup}
+ else if(r==='abs'){big='تم تسجيل غياب '+f;sm='إذا كان هذا خطأ تواصل مع قائد الباص'}
+ else if(r==='on'){big=f+' في الباص الآن';sm='يصل المدرسة خلال '+mins(b.end-t)+'، الساعة '+hm(b.end)}
+ else if(s.m==='dwell'&&s.k===k){big='الباص في محطتك الآن';sm='قائد الباص في انتظار '+f}
+ else if(s.m==='idle'){big='يبدأ الباص رحلته الساعة '+hm(b.start);sm='يصل محطة '+x[1]+' حوالي '+hm(b.arr[k])}
+ else{big='يصل الباص خلال '+mins(b.arr[k]-t);sm='إلى محطة '+x[1]+'، الساعة '+hm(b.arr[k]);const q=b.stops.filter((z,qq)=>qq<k&&t<b.dep[qq]).length;ex=q===0?'محطتك هي التالية':q===1?'قبلك محطة واحدة':'قبلك محطتان'}
+ const it=b.stops.map((z,q)=>({n:q===k?'محطتك':z[1],me:q===k,c:t>=b.dep[q]?'d':s.m==='dwell'&&s.k===q?'c':''})).concat([{n:'المدرسة',c:s.m==='done'?'d':''}]);
+ const ns=pNotes(bi,k,j);
+ setH($('#pS'),'<div class="st1"><b>'+big+'</b><span>'+sm+'</span>'+(ex?'<em>'+ex+'</em>':'')+'</div><ol class="trk">'+it.map(z=>'<li class="'+z.c+(z.me?' me':'')+'"><i></i>'+z.n+'</li>').join('')+'</ol>'+
+  '<div class="drv"><span class="av">'+ini(b.driver)+'</span><div><b>'+b.driver+'</b><span>قائد الباص، لوحة <bdi style="white-space:nowrap">'+b.plate+'</bdi></span></div><button class="ib" data-a="call" aria-label="اتصال بقائد الباص">'+ICALL+'</button><button class="ib" data-a="msg" aria-label="رسالة لقائد الباص">'+IMSG+'</button></div>'+
+  '<h4 class="h4">الإشعارات</h4><ul class="nt">'+ns.slice(0,4).map(z=>'<li><time>'+hm(z[0])+'</time><span>'+z[1]+'</span></li>').join('')+'</ul>');
+ setH($('#pC'),s.m==='move'?'الباص يسير '+s.kmh+' كم/س':s.m==='dwell'?'الباص متوقف في محطة':s.m==='done'?'الباص في المدرسة':'لم تبدأ الرحلة');
+ const tp=ns[0],key=tp?tp[1]+tp[0]:'';if(key!==pKey){if(pKey!==null&&tp&&t-tp[0]<2)ban($('#pB'),tp[1]);pKey=key}
+}
+function uiD(){
+ const b=BUSES[drv],s=S[drv];let sm,bg,sub,ar='';
+ if(s.m==='idle'){sm='الرحلة تبدأ الساعة';bg=hm(b.start);sub='أول محطة: '+b.stops[0][1]}
+ else if(s.m==='done'){sm='تم الوصول';bg=SCH;sub='الساعة '+hm(b.end)+'، سلّم الطلاب للمشرفة'}
+ else if(s.m==='dwell'){sm='أنت في المحطة '+(s.k+1)+' من '+b.stops.length;bg=b.stops[s.k][1];sub='سجّل ركوب كل طالب ثم تحرك'}
+ else{const L2=s.k>=0?b.SL[s.k]:b.g.N,eta=(s.k>=0?b.arr[s.k]:b.end)-t;sm=s.k>=0?'المحطة التالية ('+(s.k+1)+' من '+b.stops.length+')':'الوجهة الأخيرة';bg=s.k>=0?b.stops[s.k][1]:SCH;sub=((L2-s.L)*KM).toFixed(1)+' كم، '+mins(eta);
+  const d=((ang(b.g,s.L+45)-s.a+540)%360)-180,ins=Math.abs(d)<22?'استمر للأمام':d>0?'انعطف يميناً':'انعطف يساراً';
+  ar='<div class="turn"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:rotate('+Math.max(-90,Math.min(90,Math.round(d/5)*5))+'deg)"><path d="M20 34V10M11 18l9-9 9 9"/></svg><span>'+ins+'</span></div>'}
+ setH($('#dN'),ar+'<div><small>'+sm+'</small><b>'+bg+'</b><span>'+sub+'</span></div>');
+ const on=cnt('on',drv),kk=s.m==='dwell'||s.m==='move'?s.k:s.m==='idle'?0:-1;
+ let h='<div class="dr1"><div class="spd'+(s.kmh>80?' fast':'')+'"><b>'+s.kmh+'</b><small>كم/س</small></div><div class="di"><b>'+(on?nS(on)+' في الباص':'الباص فارغ')+'</b><span>'+b.driver+'، باص '+b.id+'</span></div><button class="sos" data-a="sos">طوارئ</button></div>';
+ if(kk>=0){const x=b.stops[kk],en=t>=b.arr[kk];
+  h+='<h4 class="h4">طلاب محطة '+x[1]+' <span>'+hm(b.arr[kk])+'</span></h4>'+(en?'':'<p class="hint">الأزرار تعمل عند الوصول للمحطة</p>')+'<ul class="sl2">'+x[2].map((n,j)=>{const r=stu(b,kk,j,t);return '<li><span>'+n+'</span><button data-a="on" data-k="'+kk+'" data-j="'+j+'" aria-pressed="'+(r==='on'||r==='sch')+'"'+(en?'':' disabled')+'>ركب</button><button data-a="abs" data-k="'+kk+'" data-j="'+j+'" aria-pressed="'+(r==='abs')+'"'+(en?'':' disabled')+'>غائب</button></li>'}).join('')+'</ul>'}
+ else{const nm=[];b.stops.forEach((x,k)=>x[2].forEach((n,j)=>{const r=stu(b,k,j,t);if(r==='on'||r==='sch')nm.push(n)}));
+  h+='<h4 class="h4">'+(s.m==='done'?'تم توصيل '+nS(nm.length):'في الباص الآن '+nS(nm.length))+' <span>'+hm(b.end)+'</span></h4><div class="cps">'+nm.map(n=>'<span class="cp on">'+n+'</span>').join('')+'</div>'}
+ setH($('#dS'),h);
+ mD.svg.querySelectorAll('.sc').forEach(c=>c.classList.toggle('nx',+c.dataset.k===kk));
+}
+const PI={p:'<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4" height="14" rx="1" fill="currentColor"/><rect x="11" y="2" width="4" height="14" rx="1" fill="currentColor"/></svg>',s:'<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9 4 15.5v-13z" fill="currentColor"/></svg>'};
+function ui(){
+ $('#clk').textContent=hm(t);if(!drag)$('#tr').value=t;$$('.ptime').forEach(e=>e.textContent=hm(t));
+ setH($('#play'),play?PI.p:PI.s);$('#play').setAttribute('aria-label',play?'إيقاف مؤقت':'تشغيل');
+ if(view==='admin')uiA();else if(view==='parent')uiP();else uiD()}
+function route(){const h=location.hash.slice(1);view=['admin','parent','driver'].includes(h)?h:'admin';
+ $$('.view').forEach(e=>e.hidden=e.id!=='v-'+view);$$('.tabs a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ [mA,mP,mD].forEach(m=>m.cur=null);pKey=null;calc();ui();maps()}
+function frame(now){
+ const dt=Math.min(now-last,120)/1000;last=now;
+ if(play&&!drag){let sp=spd;const fb=view==='parent'?KIDS[kid][0]:view==='driver'?drv:-1;if(fb>=0&&S[fb]&&S[fb].m==='dwell')sp=Math.min(sp,6);
+  t+=dt*sp/60;if(t>T1){t=TS;for(const q in OV)delete OV[q];XEV.length=0;pKey=null}}
+ calc();maps();if(now-lastUI>150){lastUI=now;ui()}
+ requestAnimationFrame(frame)}
+
+$('#kid').innerHTML=KIDS.map((z,q)=>{const b=BUSES[z[0]];return '<option value="'+q+'">'+b.stops[z[1]][2][z[2]]+' – باص '+b.id+' '+b.area+'</option>'}).join('');
+$('#drv').innerHTML=BUSES.map((b,i)=>'<option value="'+i+'">'+b.driver+' – باص '+b.id+' '+b.area+'</option>').join('');
+$('#drv').value=String(drv);
+$('#kid').addEventListener('change',e=>{kid=+e.target.value;buildP();calc();ui()});
+$('#drv').addEventListener('change',e=>{drv=+e.target.value;buildD();calc();ui()});
+$('#play').addEventListener('click',()=>{play=!play;ui()});
+$('#spd').addEventListener('change',e=>{spd=+e.target.value});
+const tr=$('#tr');
+tr.addEventListener('input',()=>{drag=true;t=+tr.value;calc();ui()});
+tr.addEventListener('change',()=>{drag=false;t=+tr.value});
+tr.addEventListener('pointerup',()=>{drag=false});
+$('#bl').addEventListener('click',e=>{const r=e.target.closest('.br');if(r){sel=+r.dataset.i;ui()}});
+mA.svg.addEventListener('click',e=>{const g=e.target.closest('.bus');if(g){sel=+g.dataset.i;ui()}});
+$('#fAll').addEventListener('click',()=>{fol=false;$('#fAll').setAttribute('aria-pressed','true');$('#fBus').setAttribute('aria-pressed','false')});
+$('#fBus').addEventListener('click',()=>{fol=true;$('#fAll').setAttribute('aria-pressed','false');$('#fBus').setAttribute('aria-pressed','true')});
+const tap=(el,fn)=>{el.addEventListener('pointerdown',e=>{if(e.button===0)fn(e)});el.addEventListener('click',e=>{if(e.detail===0)fn(e)})};
+tap($('#pS'),e=>{const a=e.target.closest('[data-a]');if(a)ban($('#pB'),a.dataset.a==='call'?'نسخة عرض: الاتصال بقائد الباص يعمل في التطبيق الحقيقي':'نسخة عرض: المحادثة مع قائد الباص تعمل في التطبيق الحقيقي')});
+tap($('#dS'),e=>{const a=e.target.closest('[data-a]');if(!a||a.disabled)return;const b=BUSES[drv];
+ if(a.dataset.a==='sos'){const tt=t;XEV.push({t:tt,ty:'a',f:()=>'طوارئ من '+bn(b)+': '+b.driver+' ضغط زر الطوارئ'});$('#dM').hidden=false;$('#dMo').focus();return}
+ OV[b.id+'-'+a.dataset.k+'-'+a.dataset.j]={s:a.dataset.a,t};calc();ui()});
+$('#dMo').addEventListener('click',()=>{$('#dM').hidden=true});
+addEventListener('hashchange',route);
+route();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
